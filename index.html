@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MI CIUDAD - Todo lo de aquí, cerca de ti</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f9d4d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MI CIUDAD">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<style>
+*{box-sizing:border-box;font-family:system-ui,Arial} body{margin:0;background:#e9ece9;color:#222}
+.app{max-width:480px;margin:0 auto;background:#fff;min-height:100vh;padding-bottom:96px}
+header{background:#0f9d4d;color:#fff;padding:14px 16px;position:sticky;top:0;z-index:10}
+.top{display:flex;align-items:center;gap:10px}.logo{font-size:32px}.top h1{margin:0;font-size:22px}.top small{opacity:.9}
+.loc{margin-top:10px;background:rgba(255,255,255,.18);padding:10px;border-radius:12px;font-size:13px;line-height:1.4}
+.search{padding:12px 16px 0}.search input{width:100%;padding:13px 14px;border:2px solid #e5e5e5;border-radius:14px;font-size:15px}
+.cats{display:flex;gap:8px;overflow:auto;padding:12px 16px}.cats button{white-space:nowrap;border:1px solid #ddd;background:#fff;padding:9px 13px;border-radius:999px;cursor:pointer}.cats button.on{background:#0f9d4d;color:#fff;border-color:#0f9d4d}
+.chips{display:flex;gap:8px;overflow:auto;padding:0 16px 6px}.chips button{white-space:nowrap;background:#fff3e6;border:1px solid #ffd9ae;padding:7px 11px;border-radius:999px;font-size:13px;cursor:pointer}.chips button.on{background:#ff7a00;color:#fff}
+.banner{margin:12px 16px;background:#fff3e6;border:1px solid #ffd9ae;border-radius:14px;padding:12px}
+.grid{padding:6px 16px;display:grid;grid-template-columns:1fr 1fr;gap:12px}.card{border:1px solid #eee;border-radius:16px;overflow:hidden}.card .img{height:110px;display:flex;align-items:center;justify-content:center;font-size:48px;background:#f7f7f7}.card .p{padding:10px}.price{font-size:18px;font-weight:800;color:#0f9d4d}.meta{font-size:12px;color:#666;margin:4px 0}.btn{width:100%;padding:10px;border:0;border-radius:10px;cursor:pointer;font-weight:700}.wa{background:#25d366}.share{background:#eee;margin-top:6px}.empty{text-align:center;padding:36px 20px}.empty .big{font-size:56px}
+.fab{position:fixed;left:50%;transform:translateX(-50%);bottom:78px;background:#ff7a00;color:#fff;border:0;padding:14px 22px;border-radius:999px;font-size:16px;font-weight:800;box-shadow:0 8px 20px rgba(0,0,0,.25);cursor:pointer;z-index:20}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#fff;border-top:1px solid #eee;display:flex;z-index:20}.nav button{flex:1;padding:12px 4px;border:0;background:#fff;cursor:pointer;font-size:12px}.nav button.on{color:#0f9d4d;font-weight:800}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:30}.modal.open{display:flex}.sheet{background:#fff;width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:18px;max-height:88vh;overflow:auto}
+.field{margin:10px 0}.field label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}.field input,.field select{width:100%;padding:11px;border:1px solid #ddd;border-radius:11px}
+.toggle{display:flex;background:#eee;border-radius:999px;padding:4px;margin:12px 16px}.toggle button{flex:1;border:0;padding:10px;border-radius:999px;cursor:pointer}.toggle button.on{background:#0f9d4d;color:#fff}
+.moto{border:1px solid #eee;border-radius:16px;padding:12px;margin:10px 16px;display:flex;gap:12px}.dot{width:10px;height:10px;border-radius:50%;display:inline-block}.ok{background:#22c55e}.off{background:#999}
+</style></head>
+<body><div class="app">
+<header><div class="top"><div class="logo">📍</div><div><h1>MI CIUDAD</h1><small>Todo lo de aquí, cerca de ti</small></div></div>
+<div class="loc">🟢 Ubicación activada — Chetumal, Quintana Roo<br><small>Solo ves ventas de tu ciudad. Si viajas a Cancún, sola cambia a Cancún.</small></div></header>
+<div class="toggle"><button id="tComp" class="on" onclick="setMode('comprar')">🛒 Estoy Comprando</button><button id="tVend" onclick="setMode('vender')">🏪 Estoy Vendiendo</button></div>
+<div class="search"><input id="q" placeholder="¿Qué buscas hoy? Ej: ropa, tacos, tenis..." oninput="render()"></div>
+<div class="cats" id="cats"></div>
+<div class="chips" id="colonias"></div>
+<div id="view-inicio"><div class="banner">📢 <b>HOY HAY TIANGUIS EN TU CIUDAD</b><br><small>Publica tu puesto y que te encuentren cerca.</small></div><div id="list"></div></div>
+<div id="view-motos" style="display:none"><div id="motos"></div><div style="padding:0 16px"><button class="btn" style="background:#0f9d4d;color:#fff" onclick="openModal('moto')">+ Registrarme como Moto</button></div></div>
+<div id="view-mipuesto" style="display:none"><div id="mine"></div></div>
+</div>
+<button class="fab" onclick="openModal('vender')">+ VENDER</button>
+<nav class="nav"><button class="on" onclick="go('inicio',this)">🏠<br>Inicio</button><button onclick="go('motos',this)">🛵<br>Moto Servicio</button><button onclick="openModal('vender')">➕<br>Vender</button><button onclick="go('mipuesto',this)">🏪<br>Mi Puesto</button></nav>
+<div class="modal" id="modal"><div class="sheet"><div style="display:flex;justify-content:space-between"><h3 id="mTitle" style="margin:0">Vender</h3><button onclick="closeModal()" style="border:0;background:#eee;border-radius:50%;width:32px;height:32px;cursor:pointer">✕</button></div><div id="mBody"></div></div></div>
+<script>
+let mode='comprar'; let productos=JSON.parse(localStorage.getItem('mc_productos')||'[]'); let motos=JSON.parse(localStorage.getItem('mc_motos')||'[]');
+let cat='Todos', col='Todas';
+const cats=['Todos','Comida','Ropa','Celulares','Muebles','Servicios','Tianguis Hoy'];
+const cols=['Todas','Centro','San José','Proterritorio','Las Américas','Forjadores','Cerca de mí (1 km)'];
+function save(){localStorage.setItem('mc_productos',JSON.stringify(productos));localStorage.setItem('mc_motos',JSON.stringify(motos));}
+function setMode(m){mode=m;document.getElementById('tComp').className=m==='comprar'?'on':'';document.getElementById('tVend').className=m==='vender'?'on':'';render();}
+function go(v,el){document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('on'));if(el)el.classList.add('on');document.getElementById('view-inicio').style.display=v==='inicio'?'block':'none';document.getElementById('view-motos').style.display=v==='motos'?'block':'none';document.getElementById('view-mipuesto').style.display=v==='mipuesto'?'block':'none';render();}
+function render(){
+ document.getElementById('cats').innerHTML=cats.map(c=>`<button class="${c===cat?'on':''}" onclick="cat='${c}';render()">${c}</button>`).join('');
+ document.getElementById('colonias').innerHTML=cols.map(c=>`<button class="${c===col?'on':''}" onclick="col='${c}';render()">${c}</button>`).join('');
+ let q=document.getElementById('q').value.toLowerCase();
+ let list=productos.filter(p=>(cat==='Todos'||p.cat===cat)&&(col==='Todas'||p.colonia===col||(col.includes('Cerca')&&p.dist<1.2))&&(p.nombre.toLowerCase().includes(q)||p.colonia.toLowerCase().includes(q)));
+ list=list.slice().reverse();
+ if(list.length===0){document.getElementById('list').innerHTML=`<div class="empty"><div class="big">🏪</div><h2>Aún no hay ventas en tu ciudad</h2><p>Sé el primero en publicar. Todo lo que publiques saldrá aquí con tu colonia y distancia.</p><button class="btn" style="background:#ff7a00;color:#fff" onclick="openModal('vender')">+ Publicar mi primer producto</button></div>`;}
+ else{document.getElementById('list').innerHTML=`<div class="grid">${list.map(p=>`<div class="card"><div class="img">${p.emoji}</div><div class="p"><div class="price">$${p.precio}</div><div><b>${p.nombre}</b></div><div class="meta">${p.puesto} • ${p.tipo}</div><div class="meta">📍 ${p.colonia} - A ${p.dist} km de ti</div><button class="btn wa" onclick="wa('${p.wa}','Hola, me interesa tu ${p.nombre} de $${p.precio}')">WhatsApp</button><button class="btn share" onclick="shareProd('${p.nombre}','${p.precio}','${p.colonia}','${p.dist}')">↗ Compartir</button></div></div>`).join('')}</div>`;}
+ if(motos.length===0){document.getElementById('motos').innerHTML=`<div class="empty"><div class="big">🛵</div><h2>Aún no hay motos registradas</h2><p>Sé el primer moto de tu ciudad. Solo foto, número, colonia y precio aprox.</p></div>`;}
+ else{document.getElementById('motos').innerHTML=motos.map(m=>`<div class="moto"><div style="font-size:42px">🛵</div><div style="flex:1"><b>${m.nombre}</b><div style="font-size:13px;color:#666">📍 ${m.colonia} • Desde $${m.precio}</div><div style="font-size:13px"><span class="dot ${m.disp?'ok':'off'}"></span> ${m.disp?'Disponible':'Ocupado'} • ⭐ ${m.estrellas||'Nuevo'}</div><button class="btn wa" style="margin-top:8px" onclick="wa('${m.wa}','Hola, estoy en mi colonia, ¿me puedes llevar un pedido? ¿Cuánto me cobras?')">WhatsApp</button></div></div>`).join('');}
+ document.getElementById('mine').innerHTML=productos.length?`<div style="padding:12px 16px"><h3>Mi Puesto</h3><p>${productos.length} productos publicados</p></div>`+document.getElementById('list').innerHTML:`<div class="empty"><div class="big">🏪</div><h2>Tu puesto está vacío</h2><p>Publica tu primer producto y aparecerá aquí y en Inicio.</p><button class="btn" style="background:#ff7a00;color:#fff" onclick="openModal('vender')">+ Vender</button></div>`;
+}
+function wa(num,msg){window.open('https://wa.me/'+num+'?text='+encodeURIComponent(msg),'_blank');}
+function shareProd(n,p,c,d){let txt=`Mira, estoy vendiendo ${n} en $${p} en MI CIUDAD, Colonia ${c} - A ${d} km de ti.`; if(navigator.share){navigator.share({title:'MI CIUDAD',text:txt});} else {prompt('Copia y comparte por WhatsApp:',txt);} }
+function openModal(t){document.getElementById('modal').classList.add('open');let b=document.getElementById('mBody');
+ if(t==='vender'){document.getElementById('mTitle').innerText='Publicar producto - Ubicación obligatoria';b.innerHTML=`<div class="field"><label>¿Qué vendes?</label><input id="fNombre" placeholder="Ej: Pantalón"></div><div class="field"><label>Precio $</label><input id="fPrecio" type="number" placeholder="80"></div><div class="field"><label>Categoría</label><select id="fCat"><option>Comida</option><option>Ropa</option><option>Celulares</option><option>Muebles</option><option>Servicios</option><option>Tianguis Hoy</option></select></div><div class="field"><label>Tipo de vendedor</label><select id="fTipo"><option>Puesto Fijo - ubicación fija pública</option><option>Vendedor Ocasional - solo colonia + distancia</option></select></div><div class="field"><label>Nombre de tu puesto</label><input id="fPuesto" placeholder="Ej: Ropa Doña Mary"></div><div class="field"><label>WhatsApp (solo números, ej: 529831234567)</label><input id="fWa" placeholder="52983..."></div><div class="field"><label>Ubicación obligatoria</label><select id="fUbi"><option>Usar mi ubicación actual (GPS)</option><option>Elegir mi colonia</option><option>Mi puesto está en</option></select></div><div class="field"><label>Colonia</label><select id="fCol"><option>Centro</option><option>San José</option><option>Proterritorio</option><option>Las Américas</option><option>Forjadores</option></select></div><div class="field"><label>Distancia aprox en km</label><input id="fDist" type="number" step="0.1" value="1.0"></div><p style="font-size:13px;color:#666">Sin ubicación no se puede publicar. El público verá solo colonia + distancia.</p><button class="btn" style="background:#0f9d4d;color:#fff" onclick="saveProd()">Publicar ahora</button>`;}
+ else{document.getElementById('mTitle').innerText='Registrarme como Moto';b.innerHTML=`<div class="field"><label>Nombre / Moto Servicio</label><input id="mNombre" placeholder="Moto Servicio Juan"></div><div class="field"><label>WhatsApp</label><input id="mWa" placeholder="52983..."></div><div class="field"><label>Colonia donde andas</label><select id="mCol"><option>Centro</option><option>San José</option><option>Proterritorio</option><option>Las Américas</option><option>Forjadores</option></select></div><div class="field"><label>Precio desde $</label><input id="mPrecio" type="number" value="30"></div><button class="btn" style="background:#0f9d4d;color:#fff" onclick="saveMoto()">Registrarme</button><p style="font-size:13px;color:#666">Solo foto, número, colonia y precio aprox. Sin mapa en vivo.</p>`;}
+}
+function saveProd(){let p={nombre:document.getElementById('fNombre').value||'Producto',precio:document.getElementById('fPrecio').value||0,cat:document.getElementById('fCat').value,tipo:document.getElementById('fTipo').value,puesto:document.getElementById('fPuesto').value||'Mi Puesto',wa:document.getElementById('fWa').value||'529831234567',colonia:document.getElementById('fCol').value,dist:document.getElementById('fDist').value||1,emoji:'🛍️'};productos.push(p);save();closeModal();render();alert('¡Publicado! Ya sale en Inicio con tu colonia y distancia.');}
+function saveMoto(){let m={nombre:document.getElementById('mNombre').value||'Moto Servicio',wa:document.getElementById('mWa').value||'529831234567',colonia:document.getElementById('mCol').value,precio:document.getElementById('mPrecio').value||30,disp:true,estrellas:'Nuevo'};motos.push(m);save();closeModal();render();alert('¡Registrado como Moto!');}
+function closeModal(){document.getElementById('modal').classList.remove('open');}
+render();
+</script><script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}</script>
+<div style="text-align:center;padding:18px 16px 8px;font-size:13px;color:#666">
+<a href="privacidad.html" style="color:#0f9d4d;font-weight:700">Aviso de Privacidad</a> • 
+<a href="privacidad.html" style="color:#666">Cómo usamos tu ubicación y datos</a>
+</div>
+
+</body></html>
