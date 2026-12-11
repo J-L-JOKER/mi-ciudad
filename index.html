@@ -133,6 +133,27 @@ function render(){ let hb=document.getElementById('login-header'); if(hb) hb.inn
 function toggleColonia(sel, boxId){ document.getElementById(boxId).style.display = sel.value==='__otra__' ? 'block' : 'none'; }
 function getColonia(selId, inputId){ let s=document.getElementById(selId); if(s.value==='__otra__'){ let v=document.getElementById(inputId).value.trim(); return v ? v.charAt(0).toUpperCase()+v.slice(1) : 'Mi colonia'; } return s.value; }
 let miUbicacion = null; let ciudadActual='Chetumal'; let ciudadDetectada=''; let pinConfirmado = false; let pinLat=null; let pinLng=null;
+
+function actualizarGate(){ let el=document.getElementById('gate-estado'); if(el) el.innerHTML=(ubicacionOK?'✅ 1. Ubicación prendida':'❌ 1. Falta prender ubicación')+'<br>'+(usuario?'✅ 2. Google listo':'❌ 2. Falta Entrar con Google'); let gg=document.getElementById('gate-google'); if(gg){ if(ubicacionOK){ gg.style.background='#fff'; gg.style.color='#0f9d4d'; gg.style.opacity='1'; } } let g=document.getElementById('gate'); if(g) g.style.display=(usuario && ubicacionOK)?'none':'flex'; }
+function pedirUbicacionGate(){
+  let est=document.getElementById('gate-estado');
+  if(est) est.innerHTML='⏳ Pidiendo tu ubicación... dale en Permitir cuando te lo pida tu cel.';
+  if(!navigator.geolocation){ if(est) est.innerHTML='❌ Tu celular no tiene GPS. Prende tu GPS en la barrita de arriba.'; return; }
+  navigator.geolocation.getCurrentPosition(function(pos){
+    miUbicacion={lat:pos.coords.latitude,lng:pos.coords.longitude}; ubicacionOK=true;
+    try{ detectarCiudad(pos.coords.latitude,pos.coords.longitude); }catch(e){}
+    if(est) est.innerHTML='✅ 1. Ubicación prendida<br>'+(usuario?'✅ 2. Google listo':'❌ 2. Falta Entrar con Google');
+    actualizarGate(); if(typeof render==='function') render();
+  }, function(err){
+    if(est) est.innerHTML='❌ No se pudo prender la ubicación. Tu cel ya le dijo que NO antes.<br>👉 Pícale al candadito 🔒 al lado de la dirección, luego Permisos > Ubicación > Permitir. Luego recarga la página y vuelve a picarle al botón naranja.';
+    alert('Tu cel ya bloqueó la ubicación. Pícale al candadito 🔒 al lado de la dirección arriba, Permisos > Ubicación > Permitir, y recarga la página.');
+  }, {enableHighAccuracy:true, timeout:10000, maximumAge:0});
+}
+function entrarGoogleSiUbicacion(){
+  if(!ubicacionOK){ alert('Primero prende tu ubicación, si no, no puedes entrar.'); return; }
+  if(typeof entrarGoogle==='function') entrarGoogle();
+}
+
 function pedirUbicacion(){ if(!navigator.geolocation){ alert('Tu celular no tiene GPS activado'); return; } navigator.geolocation.getCurrentPosition(pos=>{ miUbicacion={lat:pos.coords.latitude,lng:pos.coords.longitude}; ubicacionOK=true; actualizarGate(); let el=document.getElementById('permiso-ubicacion'); if(el) el.innerHTML='<b>✅ Ubicación activada</b><br>Ya te calculamos la distancia sola. Si cambias de ciudad, solo se actualiza con tu ubicación.'; detectarCiudad(pos.coords.latitude,pos.coords.longitude); render(); }, ()=>{ alert('Dale en Permitir cuando te lo pida tu celular para que te salgan las ventas cerca de ti.'); }); }
 function detectarCiudad(lat,lng){
   // Usa servicio gratuito de geocodificación inversa, sin llave
