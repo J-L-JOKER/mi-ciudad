@@ -68,12 +68,13 @@ header .ubi-line{margin-top:6px !important;font-size:13px !important;background:
 <body>
 <div id="gate" style="position:fixed;inset:0;background:#0f9d4d;color:#fff;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">
   <div style="font-size:56px">📍</div>
-  <h1 style="margin:8px 0;font-family:'Segoe Script','Brush Script MT',cursive;font-size:42px;text-shadow:0 3px 0 rgba(0,0,0,.25)">MI CIUDAD</h1>
-  <p style="opacity:.95">Todo lo de aquí, cerca de ti</p>
-  <p id="gate-estado" style="background:rgba(255,255,255,.2);padding:10px 14px;border-radius:12px;font-size:13px"></p>
-  <button id="gate-ubi" onclick="pedirUbicacionGate()" style="width:100%;max-width:320px;padding:14px;border:0;border-radius:12px;background:#ff7a00;color:#fff;font-weight:800;font-size:16px;cursor:pointer;margin-top:8px">1️⃣ Prender mi ubicación</button>
-  <button id="gate-google" onclick="entrarGoogleSiUbicacion()" style="width:100%;max-width:320px;padding:14px;border:0;border-radius:12px;background:#ccc;color:#666;font-weight:800;font-size:16px;cursor:pointer;margin-top:8px;opacity:.6">2️⃣ Entrar con Google</button>
-  <p style="font-size:11px;opacity:.9;line-height:1.5;margin-top:14px">Al entrar aceptas nuestro <a href="#" onclick="abrirPrivacidad();return false" style="color:#fff;font-weight:800;text-decoration:underline">Aviso de Privacidad</a><br>Solo usamos tu ubicación para mostrarte ventas cerca de ti. No vendemos tus datos. No mostramos tu dirección exacta.</p>
+  <h1 style="margin:8px 0">MI CIUDAD</h1>
+  <p style="opacity:.95;line-height:1.5">Para usar MI CIUDAD necesitas:<br>✅ Entrar con Google<br>✅ Prender tu ubicación</p>
+  <p id="gate-estado" style="background:rgba(255,255,255,.2);padding:10px 14px;border-radius:12px;font-size:13px;line-height:1.5"></p>
+  <button id="gate-google" onclick="entrarGoogle()" style="width:100%;max-width:320px;padding:14px;border:0;border-radius:12px;background:#fff;color:#0f9d4d;font-weight:800;font-size:16px;cursor:pointer;margin-top:8px">Entrar con Google</button>
+  <button id="gate-ubi" onclick="pedirUbicacionGate()" style="width:100%;max-width:320px;padding:14px;border:0;border-radius:12px;background:#ff7a00;color:#fff;font-weight:800;font-size:16px;cursor:pointer;margin-top:8px">📍 Prender mi ubicación</button>
+  <button id="gate-entrar" onclick="intentarEntrar()" style="width:100%;max-width:320px;padding:14px;border:0;border-radius:12px;background:#fff;color:#0f9d4d;font-weight:800;font-size:16px;cursor:pointer;margin-top:8px;display:none">Entrar a MI CIUDAD →</button>
+  <p style="font-size:12px;opacity:.85;margin-top:12px">Sin ubicación no puedes ver ventas de tu ciudad, porque la app no sabe en qué ciudad estás. Si apagas tu ubicación adentro, la app se bloquea hasta que la prendas de nuevo.</p>
 </div>
 <div id="bloqueo-ubi" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);color:#fff;z-index:101;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">
   <div style="font-size:48px">📍</div><h2>Se apagó tu ubicación</h2><p>Préndela para seguir viendo ventas cerca de ti.</p>
@@ -133,28 +134,6 @@ function render(){ let hb=document.getElementById('login-header'); if(hb) hb.inn
 function toggleColonia(sel, boxId){ document.getElementById(boxId).style.display = sel.value==='__otra__' ? 'block' : 'none'; }
 function getColonia(selId, inputId){ let s=document.getElementById(selId); if(s.value==='__otra__'){ let v=document.getElementById(inputId).value.trim(); return v ? v.charAt(0).toUpperCase()+v.slice(1) : 'Mi colonia'; } return s.value; }
 let miUbicacion = null; let ciudadActual='Chetumal'; let ciudadDetectada=''; let pinConfirmado = false; let pinLat=null; let pinLng=null;
-
-function actualizarGate(){ let el=document.getElementById('gate-estado'); if(el) el.innerHTML=(ubicacionOK?'✅ 1. Ubicación prendida':'❌ 1. Falta prender ubicación')+'<br>'+(usuario?'✅ 2. Google listo':'❌ 2. Falta Entrar con Google'); let gg=document.getElementById('gate-google'); if(gg){ if(ubicacionOK){ gg.style.background='#fff'; gg.style.color='#0f9d4d'; gg.style.opacity='1'; } } let g=document.getElementById('gate'); if(g) g.style.display=(usuario && ubicacionOK)?'none':'flex'; }
-function pedirUbicacionGate(){
-  let est=document.getElementById('gate-estado');
-  if(est) est.innerHTML='⏳ Pidiendo tu ubicación... dale en Permitir cuando te lo pida tu cel.';
-  if(!navigator.geolocation){ if(est) est.innerHTML='❌ Tu celular no tiene GPS. Prende tu GPS en la barrita de arriba.'; return; }
-  navigator.geolocation.getCurrentPosition(function(pos){
-    miUbicacion={lat:pos.coords.latitude,lng:pos.coords.longitude}; ubicacionOK=true;
-    try{ detectarCiudad(pos.coords.latitude,pos.coords.longitude); }catch(e){}
-    if(est) est.innerHTML='✅ 1. Ubicación prendida<br>'+(usuario?'✅ 2. Google listo':'❌ 2. Falta Entrar con Google');
-    actualizarGate(); if(typeof render==='function') render();
-  }, function(err){
-    if(est) est.innerHTML='❌ No se pudo prender la ubicación. Tu cel ya le dijo que NO antes.<br>👉 Pícale al candadito 🔒 al lado de la dirección, luego Permisos > Ubicación > Permitir. Luego recarga la página y vuelve a picarle al botón naranja.';
-    alert('Tu cel ya bloqueó la ubicación. Pícale al candadito 🔒 al lado de la dirección arriba, Permisos > Ubicación > Permitir, y recarga la página.');
-  }, {enableHighAccuracy:true, timeout:10000, maximumAge:0});
-}
-function entrarGoogleSiUbicacion(){
-  if(!ubicacionOK){ alert('Primero prende tu ubicación, si no, no puedes entrar.'); return; }
-  if(typeof entrarGoogle==='function') entrarGoogle();
-}
-
-function entrarGoogle(){ if(!auth){ alert('Firebase no conectado'); return; } let prov=new firebase.auth.GoogleAuthProvider(); auth.signInWithPopup(prov).catch(e=>{ alert('No se pudo entrar con Google: '+e.message); }); }
 function pedirUbicacion(){ if(!navigator.geolocation){ alert('Tu celular no tiene GPS activado'); return; } navigator.geolocation.getCurrentPosition(pos=>{ miUbicacion={lat:pos.coords.latitude,lng:pos.coords.longitude}; ubicacionOK=true; actualizarGate(); let el=document.getElementById('permiso-ubicacion'); if(el) el.innerHTML='<b>✅ Ubicación activada</b><br>Ya te calculamos la distancia sola. Si cambias de ciudad, solo se actualiza con tu ubicación.'; detectarCiudad(pos.coords.latitude,pos.coords.longitude); render(); }, ()=>{ alert('Dale en Permitir cuando te lo pida tu celular para que te salgan las ventas cerca de ti.'); }); }
 function detectarCiudad(lat,lng){
   // Usa servicio gratuito de geocodificación inversa, sin llave
@@ -208,7 +187,7 @@ function verMapa(p){ if(false){ if(p.pinLat!=null && p.pinLng!=null){ window.ope
 function wa(num,msg){window.open('https://wa.me/'+num+'?text='+encodeURIComponent(msg),'_blank');}
 function shareProd(n,p,c,d){let txt=`Mira, estoy vendiendo ${n} en $${p} en MI CIUDAD, Colonia ${c} - ${d}.`; if(navigator.share){navigator.share({title:'MI CIUDAD',text:txt});} else {prompt('Copia y comparte por WhatsApp:',txt);} }
 function openModal(t){document.getElementById('modal').classList.add('open');let b=document.getElementById('mBody');
-  if(t==='vender'){document.getElementById('mTitle').innerText='Publicar producto - Ubicacion obligatoria';b.innerHTML=`<div class="field"><label>Foto de lo que vendes</label><input id="fFoto" type="file" accept="image/*"></div><div class="field"><label>¿Qué vendes?</label><input id="fNombre" placeholder="Ej: Pantalon"></div><div class="field"><label>Precio $</label><input id="fPrecio" type="number" placeholder="80"></div><div class="field"><label>Categoría</label><select id="fCat"><option>Comida</option><option>Ropa</option><option>Celulares</option><option>Muebles</option><option>Varios</option><option>Servicios</option><option>Tianguis Hoy</option></select></div><div class="field"><label>Nombre de tu puesto</label><input id="fPuesto" placeholder="Ej: Ropa Dona Mary"></div><div class="field"><label>WhatsApp (solo numeros)</label><input id="fWa" placeholder="52983..."></div><div class="field"><label>Colonia</label><select id="fCol"><option>Centro</option><option>Proterritorio</option><option>Las Americas</option><option>Forjadores</option><option>Solidaridad</option><option>Adolfo Lopez Mateos</option><option>Campestre</option></select></div><div style="background:#eaf7ee;padding:10px;border-radius:10px;font-size:13px">Ubicacion GPS fijo</div><button class="btn" style="background:#0f9d4d;color:#fff;width:100%;margin-top:10px" onclick="saveProd()">Publicar ahora</button>`;}
+ if(t==='vender'){document.getElementById('mTitle').innerText='Publicar producto - Ubicación obligatoria';b.innerHTML=`<div class="field"><label>Foto de lo que vendes</label><input id="fFoto" type="file" accept="image/*"><small style="color:#666">Toma foto o elige de tu galería. Si no pones foto, sale un dibujito.</small></div><div class="field"><label>¿Qué vendes?</label><input id="fNombre" placeholder="Ej: Pantalón"></div><div class="field"><label>Precio $</label><input id="fPrecio" type="number" placeholder="80"></div><div class="field"><label>Categoría</label><select id="fCat"><option>Comida</option><option>Ropa</option><option>Celulares</option><option>Muebles</option><option>Varios</option><option>Servicios</option><option>Tianguis Hoy</option></select></div><div class="field"><label>Nombre de tu puesto</label><input id="fPuesto" placeholder="Ej: Ropa Doña Mary"></div><div class="field"><label>WhatsApp (solo números, ej: 529831234567)</label><input id="fWa" placeholder="52983..."></div><div style="flex:1"><b>'+p.nombre+'</b><div style="font-size:12px;color:#666">$'+p.precio+' • '+p.colonia+' • '+textoDistancia(p)+'</div></div><button onclick="wa(\''+p.wa+'\',\'Hola, me interesa tu '+p.nombre+' de $'+p.precio+'\')" style="border:0;background:#25d366;color:#fff;padding:8px 10px;border-radius:10px;font-weight:700">WhatsApp</button></div>').join('');
   document.getElementById('modal').classList.add('open');
 }
 
@@ -246,7 +225,7 @@ function saveProd(){
   if(file){ comprimirFoto(file, hacer); } else hacer('');
 }
 function saveMoto(){let m={nombre:document.getElementById('mNombre').value||'Moto Servicio',wa:document.getElementById('mWa').value||'529831234567',colonia:getColonia('mCol','mColInput'),precio:document.getElementById('mPrecio').value||30,disp:true,estrellas:'Nuevo'};motos.push(m);save();closeModal();render();alert('¡Registrado como Moto!');}
-function abrirPrivacidad(){let m=document.getElementById('modal-privacidad');if(m)m.style.display='flex';} function cerrarPrivacidad(){let m=document.getElementById('modal-privacidad');if(m)m.style.display='none';} function closeModal(){document.getElementById('modal').classList.remove('open');}
+function closeModal(){document.getElementById('modal').classList.remove('open');}
 vigilarUbicacion(); vigilarPermisoUbicacion(); pedirPermisoNotificaciones(); programarGanchos(); actualizarGate();
 actualizarGate(); escucharVentas();
 render();
@@ -257,13 +236,4 @@ render();
 </div>
 
 <div id="visor-foto" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:200;align-items:center;justify-content:center;flex-direction:column"><button onclick="cerrarVisor()" style="position:absolute;top:12px;right:12px;background:#fff;border:0;border-radius:50%;width:44px;height:44px;font-size:22px;font-weight:800">✕</button><img id="visor-img" src="" style="max-width:94vw;max-height:82vh;object-fit:contain;border-radius:12px"><p id="visor-nombre" style="color:#fff;margin-top:12px;font-weight:700"></p></div>
-
-<div id="modal-privacidad" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:300;align-items:center;justify-content:center;padding:20px">
-  <div style="background:#fff;color:#222;border-radius:16px;padding:20px;max-width:420px;max-height:80vh;overflow:auto">
-    <h3 style="margin-top:0">Aviso de Privacidad - MI CIUDAD</h3>
-    <p style="font-size:13px;line-height:1.6">MI CIUDAD solo usa tu ubicación para mostrarte ventas de tu ciudad y calcular la distancia aproximada. No guardamos tu dirección exacta, solo tu colonia y una distancia aproximada de 100 metros. No vendemos tus datos. Tu número de WhatsApp solo se comparte cuando tú le picas a contactar. Puedes apagar tu ubicación cuando quieras, pero la app se bloquea hasta que la prendas de nuevo, porque sin ubicación no sabe en qué ciudad estás.</p>
-    <button onclick="cerrarPrivacidad()" style="width:100%;padding:12px;border:0;border-radius:10px;background:#0f9d4d;color:#fff;font-weight:800">Entendido</button>
-  </div>
-</div>
-
 </body></html>
