@@ -55,11 +55,18 @@ header{background:#0f9d4d;color:#fff;padding:14px 16px;position:sticky;top:0;z-i
 <div id="gate" style="position:fixed;inset:0;background:#0f9d4d;color:#fff;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">
   <div style="font-size:56px">📍</div>
   <h1 style="margin:8px 0">MI CIUDAD</h1>
-  <p style="opacity:.95;line-height:1.5">Para usar MI CIUDAD necesitas:<br>✅ Entrar con Google<br>✅ Prender tu ubicación</p>
+  <p style="opacity:.95;line-height:1.5">Para entrar a MI CIUDAD haz estos 2 pasos obligatorios:</p>
   <p id="gate-estado" style="background:rgba(255,255,255,.2);padding:10px 14px;border-radius:12px;font-size:13px;line-height:1.5"></p>
-  <button id="gate-google" onclick="entrarGoogle()" style="width:100%;max-width:320px;padding:14px;border:0;border-radius:12px;background:#fff;color:#0f9d4d;font-weight:800;font-size:16px;cursor:pointer;margin-top:8px">Entrar con Google</button>
-  <button id="gate-ubi" onclick="pedirUbicacionGate()" style="width:100%;max-width:320px;padding:14px;border:0;border-radius:12px;background:#ff7a00;color:#fff;font-weight:800;font-size:16px;cursor:pointer;margin-top:8px">📍 Prender mi ubicación</button>
+  <button id="gate-ubi" onclick="pedirUbicacionGate()" style="width:100%;max-width:320px;padding:14px;border:0;border-radius:12px;background:#ff7a00;color:#fff;font-weight:800;font-size:16px;cursor:pointer;margin-top:8px">1️⃣ 📍 Prender mi ubicación</button>
+  <button id="gate-google" onclick="entrarGoogle()" style="width:100%;max-width:320px;padding:14px;border:0;border-radius:12px;background:#fff;color:#0f9d4d;font-weight:800;font-size:16px;cursor:pointer;margin-top:8px">2️⃣ Entrar con Google</button>
   <button id="gate-entrar" onclick="intentarEntrar()" style="width:100%;max-width:320px;padding:14px;border:0;border-radius:12px;background:#fff;color:#0f9d4d;font-weight:800;font-size:16px;cursor:pointer;margin-top:8px;display:none">Entrar a MI CIUDAD →</button>
+  <div style="width:100%;max-width:320px;background:rgba(255,255,255,.15);border-radius:12px;padding:12px;margin-top:14px;font-size:12px;line-height:1.5;text-align:left">
+    <b>🔒 Aviso de Privacidad</b><br>
+    Al entrar aceptas que MI CIUDAD use tu ubicación solo para mostrarte ventas de tu ciudad y calcular distancias, y tu cuenta de Google solo para identificar tu puesto y tus publicaciones.<br>
+    No vendemos tus datos. No compartimos tu ubicación exacta, solo tu ciudad y colonia aproximada.<br>
+    Puedes salir cuando quieras desde tu cuenta.<br>
+    <a href="privacidad.html" style="color:#fff;font-weight:800">Ver aviso completo →</a>
+  </div>
   <p style="font-size:12px;opacity:.85;margin-top:12px">Sin ubicación no puedes ver ventas de tu ciudad, porque la app no sabe en qué ciudad estás. Si apagas tu ubicación adentro, la app se bloquea hasta que la prendas de nuevo.</p>
 </div>
 <div id="bloqueo-ubi" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);color:#fff;z-index:101;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">
