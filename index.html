@@ -29,6 +29,7 @@ header{background:#0f9d4d;color:#fff;padding:14px 16px;position:sticky;top:0;z-i
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script>
   // PEGA AQUI TU CONFIG de tu archivo llaves-firebase.txt - desde const firebaseConfig hasta };
   const firebaseConfig = {
@@ -193,6 +194,21 @@ function actualizarGate(){
   let g=document.getElementById('gate'); if(g) g.style.display = (usuario && ubicacionOK)?'none':'flex';
 }
 
+const VAPID_KEY = "[STRIPPED 87 bytes]";
+let messagingApp = null;
+function registrarTokenPush(){
+  try{
+    if(!('Notification' in window)) return;
+    if(Notification.permission !== 'granted') return;
+    if(!firebase.messaging.isSupported()) return;
+    if(!messagingApp) messagingApp = firebase.messaging();
+    messagingApp.getToken({ vapidKey: VAPID_KEY }).then((token)=>{
+      if(!token) return;
+      if(db) db.collection('tokens').doc(token).set({ token: token, ciudad: ciudadActual||'Chetumal', creadoEn: firebase.firestore.FieldValue.serverTimestamp(), uid: usuario ? usuario.uid : null }, { merge: true }).catch(()=>{});
+      localStorage.setItem('mc_push_token', token);
+    }).catch(()=>{});
+  }catch(e){}
+}
 function pedirPermisoNotificaciones(){
   if(!('Notification' in window)) return;
   if(Notification.permission==='default'){ Notification.requestPermission().then(()=>{}); }
@@ -278,7 +294,7 @@ function saveProd(){
 }
 function saveMoto(){let m={nombre:document.getElementById('mNombre').value||'Moto Servicio',wa:document.getElementById('mWa').value||'529831234567',colonia:getColonia('mCol','mColInput'),precio:document.getElementById('mPrecio').value||30,disp:true,estrellas:'Nuevo'};motos.push(m);save();closeModal();render();alert('¡Registrado como Moto!');}
 function closeModal(){document.getElementById('modal').classList.remove('open');}
-vigilarUbicacion(); vigilarPermisoUbicacion(); pedirPermisoNotificaciones(); programarGanchos(); actualizarGate();
+vigilarUbicacion(); vigilarPermisoUbicacion(); pedirPermisoNotificaciones(); setTimeout(registrarTokenPush, 1500); programarGanchos(); actualizarGate();
 actualizarGate(); escucharVentas();
 render();
 </script><script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}</script>
