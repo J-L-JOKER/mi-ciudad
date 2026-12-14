@@ -202,16 +202,22 @@ function registrarTokenPush(){
     if(Notification.permission !== 'granted') return;
     if(!firebase.messaging.isSupported()) return;
     if(!messagingApp) messagingApp = firebase.messaging();
-    messagingApp.getToken({ vapidKey: VAPID_KEY }).then((token)=>{
-      if(!token) return;
-      if(db) db.collection('tokens').doc(token).set({ token: token, ciudad: ciudadActual||'Chetumal', creadoEn: firebase.firestore.FieldValue.serverTimestamp(), uid: usuario ? usuario.uid : null }, { merge: true }).catch(()=>{});
-      localStorage.setItem('mc_push_token', token);
-    }).catch(()=>{});
+    var hacer = function(reg){
+      var opts = { vapidKey: VAPID_KEY };
+      if(reg) opts.serviceWorkerRegistration = reg;
+      messagingApp.getToken(opts).then((token)=>{
+        if(!token) return;
+        var zona = 'America/Cancun'; try{ zona = Intl.DateTimeFormat().resolvedOptions().timeZone || zona; }catch(e){} if(db) db.collection('tokens').doc(token).set({ token: token, ciudad: ciudadActual||'Chetumal', zonaHoraria: zona, creadoEn: firebase.firestore.FieldValue.serverTimestamp(), uid: usuario ? usuario.uid : null }, { merge: true }).catch(()=>{});
+        localStorage.setItem('mc_push_token', token);
+      }).catch(()=>{});
+    };
+    if(navigator.serviceWorker && navigator.serviceWorker.ready){ navigator.serviceWorker.ready.then(hacer).catch(()=>hacer(null)); } else { hacer(null); }
   }catch(e){}
 }
 function pedirPermisoNotificaciones(){
   if(!('Notification' in window)) return;
-  if(Notification.permission==='default'){ Notification.requestPermission().then(()=>{}); }
+  if(Notification.permission==='default'){ Notification.requestPermission().then((p)=>{ if(p==='granted'){ setTimeout(registrarTokenPush, 1000); setTimeout(registrarTokenPush, 5000); } }); }
+  if(Notification.permission==='granted'){ setTimeout(registrarTokenPush, 1000); }
 }
 function programarGanchos(){
   if(!('Notification' in window) || Notification.permission!=='granted') return;
@@ -294,7 +300,7 @@ function saveProd(){
 }
 function saveMoto(){let m={nombre:document.getElementById('mNombre').value||'Moto Servicio',wa:document.getElementById('mWa').value||'529831234567',colonia:getColonia('mCol','mColInput'),precio:document.getElementById('mPrecio').value||30,disp:true,estrellas:'Nuevo'};motos.push(m);save();closeModal();render();alert('¡Registrado como Moto!');}
 function closeModal(){document.getElementById('modal').classList.remove('open');}
-vigilarUbicacion(); vigilarPermisoUbicacion(); pedirPermisoNotificaciones(); setTimeout(registrarTokenPush, 1500); programarGanchos(); actualizarGate();
+vigilarUbicacion(); vigilarPermisoUbicacion(); pedirPermisoNotificaciones(); setTimeout(registrarTokenPush, 1500); setTimeout(registrarTokenPush, 8000); setTimeout(registrarTokenPush, 20000); programarGanchos(); actualizarGate();
 actualizarGate(); escucharVentas();
 render();
 </script><script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}</script>
